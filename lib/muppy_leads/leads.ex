@@ -7,6 +7,7 @@ defmodule MuppyLeads.Leads do
   alias MuppyLeads.Repo
 
   alias MuppyLeads.Leads.Lead
+  alias MuppyLeads.Activities.Activity
 
   @doc """
   Returns the list of leads.
@@ -18,6 +19,7 @@ defmodule MuppyLeads.Leads do
 
   """
   def list_leads do
+    #Repo.all from l in Lead, preload: [:activities]
     Repo.all(Lead)
   end
 
@@ -31,7 +33,66 @@ defmodule MuppyLeads.Leads do
 
   """
   def list_leads_by_stage(stage) do
-    Repo.all_by(Lead, stage: stage)
+    query = from l in Lead,
+            join: a in Activity,
+            on: l.last_activity_id == a.id,
+            select: {l, a}
+
+    Repo.all_by(query, stage: stage)
+  end
+
+  @doc """
+  Returns the number of leads at each stage
+
+  ## Examples
+
+      iex> number_leads_each_stage()
+      [
+        %{count: 22, stage: :aware},
+        %{count: 6, stage: :interested},
+        %{count: 2, stage: :converted}
+      ]
+
+  """
+  def number_leads_each_stage() do
+    query =
+      from l in Lead,
+      select: %{
+        stage: l.stage,
+        count: count()
+      },
+      group_by: l.stage
+    Repo.all(query)
+  end
+
+  @doc """
+  Returns the number of leads by week
+
+  ## Examples
+
+      iex> number_leads_by_week()
+      [
+        %{count: 1, week: "37 2025"},
+        %{count: 2, week: "38 2025"},
+        %{count: 27, week: "39 2025"}
+      ]
+
+  """
+  defmacro to_char(field, format) do
+    quote do
+      fragment("to_char(?, ?)", unquote(field), unquote(format))
+    end
+  end
+  def number_leads_by_week() do
+    query =
+      from l in Lead,
+      select: %{
+        week: to_char(l.inserted_at, "ww/YYYY"),
+        count: count()
+      },
+      group_by: to_char(l.inserted_at, "ww/YYYY"),
+      order_by: to_char(l.inserted_at, "ww/YYYY")
+    Repo.all(query)
   end
 
   @doc """

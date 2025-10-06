@@ -20,7 +20,7 @@ defmodule MuppyLeads.Leads.Lead do
   @doc false
   def changeset(lead, attrs) do
     lead
-    |> cast(attrs, [:name, :surname, :phone, :email, :preferred, :investor_profile, :stage, :last_activity_id])
+    |> cast(attrs, [:name, :surname, :phone, :email, :preferred, :investor_profile, :stage, :last_activity_id, :inserted_at])
     |> validate_required([:email, :preferred, :investor_profile, :stage])
   end
 end

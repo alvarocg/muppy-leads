@@ -23,6 +23,19 @@ defmodule MuppyLeads.Activities do
     |> Repo.preload(:lead)
   end
 
+@doc """
+  Returns the list of activities by lead.
+
+  ## Examples
+
+      iex> list_activities_by_lead(42)
+      [%Activity{}, ...]
+
+  """
+  def list_activities_by_lead(lead_id) do
+    Repo.all_by(Activity, lead_id: lead_id)
+  end
+
   @doc """
   Gets a single activity.
 
